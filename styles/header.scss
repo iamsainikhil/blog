@@ -1,80 +1,102 @@
 @use 'partials' as *;
 
-.headroom {
+// Sticky notes header (portfolio site-header.tsx styling, slimmed to the
+// blog's scope): brand left, theme toggle right. No nav menu, no contact
+// button — the blog is only the Notes archive + note pages.
+.site-header {
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1;
-}
-.headroom--unfixed {
-  position: relative;
-  transform: translateY(0);
-}
-.headroom--scrolled {
-  transition: transform 200ms ease-in-out;
-}
-.headroom--unpinned {
-  position: fixed;
-  transform: translateY(-100%);
-}
-.headroom--unpinned .header {
-  display: none;
-}
-.headroom--pinned {
-  position: fixed;
-  transform: translateY(0%);
-  height: 50px;
+  z-index: 40;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-cream) 95%, transparent);
+  backdrop-filter: blur(8px);
+  transition: box-shadow 0.3s ease;
 
-  .header {
-    padding: 0 1rem;
-    height: 3.5rem;
-
-    .header-content {
-      @extend %container;
-      h1 {
-        font-size: 2rem;
-        padding-left: 1rem;
-      }
-
-      h2 {
-        font-size: 1rem;
-      }
-    }
+  &.is-scrolled {
+    box-shadow: 0 8px 30px var(--shadow-header);
   }
-}
 
-.header {
-  height: 4.75rem;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1.25rem;
-
-  .header-content {
-    @extend %flex;
+  .header-inner {
+    @extend %container;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
-    margin: 0 auto;
+    height: 6rem; // h-24; the reading-progress ribbon sits at top-24 below it
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
 
-    h1 {
-      font-size: 2.5rem;
+    @media (min-width: 1024px) {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
     }
   }
 
-  .header-links {
-    @extend %flex;
-    justify-content: flex-end;
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
 
-    p {
-      margin: 0 1rem;
-      padding: 0.25rem 0.15rem;
-
-      .theme-icon {
-        font-size: 1.25rem;
-        margin-top: 0.4rem;
-        vertical-align: middle;
-
-        &:hover {
-          cursor: pointer;
-        }
-      }
+    .brand-name {
+      font-family: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
     }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  // "Let's connect" backlink pill (portfolio site-header), hidden on xs
+  // like the portfolio (no mobile menu on the slim blog header).
+  .connect-button {
+    display: none;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: all 0.2s ease;
+
+    @media (min-width: 640px) {
+      display: inline-flex;
+    }
+
+    &:hover {
+      border-color: var(--color-terracotta);
+      background: var(--color-terracotta);
+      color: var(--theme-ui-colors-onPrimary, #fbf8f1);
+    }
+  }
+}
+
+// Circular theme toggle (portfolio theme-toggle.tsx).
+.theme-toggle {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-gold);
+  }
+
+  &:active {
+    transform: scale(0.88);
   }
 }
