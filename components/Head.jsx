@@ -4,13 +4,16 @@ const Head = ({
   children,
   pathUrl,
   page = 'Home',
-  title = 'Articles',
+  title = 'Notes & Blog',
   description,
   image,
 }) => {
   const twitterHandle = '@iamsainikhil12'
-  const siteName = 'Blog'
-  const pageTitle = `${title} | ${page} | ${siteName}`
+  const siteName = 'Sai Nikhil'
+  const pageTitle =
+    page && page !== 'Home'
+      ? `${title} | ${page} | ${siteName}`
+      : `${title} | ${siteName}`
   const metaDescription =
     description ||
     `Sainikhil's personal blog with many interesting articles related to Web Development, Software Tools, Tips & Tricks, etc.`
@@ -62,12 +65,27 @@ const Head = ({
           href='/favicon-16x16.png'
         />
         <link rel='manifest' href='/manifest.webmanifest' />
-        <link rel='mask-icon' href='/safari-pinned-tab.svg' color='#333333' />
+        <link rel='mask-icon' href='/safari-pinned-tab.svg' color='#28342d' />
+        {/* Portfolio fonts: Satoshi (Fontshare) + Fira Code (Google). */}
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link
+          rel="stylesheet"
+          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Damion&family=Fira+Code&family=Lato:ital,wght@0,400;0,700;1,300&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet" />
-        <meta name='msapplication-TileColor' content='#00aba9' />
-        <meta name='theme-color' content='#333' />
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+        <meta name='msapplication-TileColor' content='#f5efe5' />
+        <meta
+          name='theme-color'
+          media='(prefers-color-scheme: light)'
+          content='#f5efe5'
+        />
+        <meta
+          name='theme-color'
+          media='(prefers-color-scheme: dark)'
+          content='#0e100f'
+        />
         <title>{pageTitle}</title>
         {/* Hotjar Tracking Code */}
         {/* {isProd ? (
