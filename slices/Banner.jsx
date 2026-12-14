@@ -8,7 +8,7 @@ const Banner = ({image: {alt, url, dimensions}}) => {
         pb: 2,
         my: 4,
         mx: 'auto',
-        borderRadius: '15px',
+        borderRadius: '2rem',
         borderWidth: '1px',
         borderStyle: 'solid',
         borderColor: 'highlight',
@@ -30,7 +30,8 @@ const Banner = ({image: {alt, url, dimensions}}) => {
           margin: '0 auto',
           pt: 2,
           fontFamily: 'heading',
-          fontSize: [2, 3],
+          fontSize: [1, 2],
+          color: 'secondary',
         }}>
         {alt}
       </p>

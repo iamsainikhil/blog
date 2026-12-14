@@ -7,10 +7,11 @@ const iframeStyle = {
   minHeight: '500px',
   width: '100%',
   height: '100%',
-  border: '0',
-  borderRadius: '4px',
+  border: '1px solid var(--color-border)',
+  borderRadius: '1.5rem',
+  background: 'var(--color-paper)',
   overflow: 'auto',
-  margin: '1rem auto',
+  margin: '1.5rem auto',
 }
 
 /**
@@ -40,7 +41,8 @@ const Embed = ({data: {primary}}) => {
             textAlign: 'center',
             margin: '0 auto',
             fontFamily: 'heading',
-            fontSize: [2, 3],
+            fontSize: [1, 2],
+            color: 'secondary',
           }}>
           {primary.embed_title}
         </p>

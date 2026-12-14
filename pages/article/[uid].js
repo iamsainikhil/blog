@@ -2,7 +2,7 @@ import {Fragment, useState} from 'react'
 import {client} from '../../prismic-configuration'
 import {RichText} from 'prismic-reactjs'
 import Prismic from 'prismic-javascript'
-import Styled from '../../components/Styled'
+import {default as NextLink} from 'next/link'
 import {
   Layout,
   SliceMachine,
@@ -10,15 +10,23 @@ import {
   Author,
   Share,
   DisqusComments,
-  RelatedArticles,
 } from '../../components'
-import {FiClock, FiShare2} from 'react-icons/fi'
-import Snakke from 'react-snakke'
+import ReadingProgress from '../../components/ReadingProgress'
+import PrevNextNotes from '../../components/PrevNextNotes'
+import {FiArrowLeft, FiClock, FiShare2} from 'react-icons/fi'
 import {Banner} from '../../slices'
 import formatDate from '../../utils/formatDate'
 import {useRouter} from 'next/router'
 
-export default function Article({uid, tags, article, author, articles}) {
+export default function Article({
+  uid,
+  tags,
+  article,
+  author,
+  articles,
+  prevArticle,
+  nextArticle,
+}) {
   const {asPath: URL} = useRouter()
   const [showComments, setShowComments] = useState(false)
   const [showShareIcons, setShowShareIcons] = useState(false)
@@ -28,182 +36,178 @@ export default function Article({uid, tags, article, author, articles}) {
   const toggleComments = () => {
     setShowComments(!showComments)
   }
+  const title = RichText.asText(article.title)
+
   return (
     <Fragment>
-      <Snakke
-        color='#484848'
-        top='0px'
-        height='5px'
-        opacity='1'
-        zIndex='10'
-        shadow={false}
-      />
       <Layout
         page='Article'
-        title={RichText.asText(article.title)}
+        title={title}
         description={RichText.asText(article.excerpt)}
-        image={article.article_image.url}
+        image={article.article_image ? article.article_image.url : undefined}
         pathUrl={URL}>
-        <Styled.h1 sx={{textAlign: 'center', mb: 3}}>
-          {RichText.asText(article.title)}
-        </Styled.h1>
-        <div
-          sx={{
-            fontWeight: 'bold',
-            my: 0,
-            pt: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
-          }}>
-          <Styled.em
-            title={formatDate(article.created)}
-            aria-label={formatDate(article.created)}>
-            {formatDate(article.created)}
-          </Styled.em>
-          <Styled.em
-            sx={{mx: 4}}
-            title='Time to read the article'
-            aria-label='Time to read the article'>
-            <FiClock style={{marginBottom: '-0.15rem'}} />
-            &nbsp;{article.read_time}&nbsp;min read
-          </Styled.em>
-          <p sx={{m: 0}}>
-            <FiShare2
-              sx={{
-                fontSize: [3],
-                mx: 2,
-                mb: -1,
-                ':hover': {cursor: 'pointer'},
-              }}
-              title={`Share ${RichText.asText(
-                article.title
-              )} article on different platforms.`}
-              onMouseEnter={toggleShareIcons}
-              onClick={toggleShareIcons}
-            />
-            {/* Share */}
-            {showShareIcons && (
+        <ReadingProgress>
+          <div className='article-page'>
+            <NextLink href='/' className='back-link'>
+              <FiArrowLeft aria-hidden='true' style={{width: '1rem', height: '1rem'}} />
+              All notes
+            </NextLink>
+
+            {/* categories */}
+            <div className='article-categories'>
+              {article.categories.map(({slug}, index) => {
+                return slug && <Chip name={slug} key={index} />
+              })}
+            </div>
+
+            <div className='article-header'>
+              <h1 className='article-title'>{title}</h1>
+
+              <div className='article-meta'>
+                {author ? (
+                  <span className='article-author-mini'>
+                    {author.avatar && author.avatar.url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={author.avatar.url}
+                        alt=''
+                        aria-hidden='true'
+                        style={{
+                          width: '2.25rem',
+                          height: '2.25rem',
+                          borderRadius: '999px',
+                          objectFit: 'cover',
+                        }}
+                      />
+                    ) : null}
+                    {author.name}
+                  </span>
+                ) : null}
+                <span
+                  title={formatDate(article.created)}
+                  aria-label={formatDate(article.created)}>
+                  {formatDate(article.created)}
+                </span>
+                <span
+                  title='Time to read the article'
+                  aria-label='Time to read the article'
+                  style={{display: 'inline-flex', alignItems: 'center', gap: '0.375rem'}}>
+                  <FiClock
+                    aria-hidden='true'
+                    style={{color: 'var(--color-terracotta)'}}
+                  />
+                  {article.read_time} min read
+                </span>
+                <span style={{position: 'relative', display: 'inline-flex'}}>
+                  <FiShare2
+                    style={{
+                      fontSize: '1.125rem',
+                      color: 'var(--color-moss)',
+                      cursor: 'pointer',
+                    }}
+                    title={`Share ${title} article on different platforms.`}
+                    aria-label={`Share ${title} article on different platforms.`}
+                    onMouseEnter={toggleShareIcons}
+                    onClick={toggleShareIcons}
+                  />
+                  {/* Share */}
+                  {showShareIcons && (
+                    <div
+                      sx={{
+                        position: 'absolute',
+                        top: '1.75rem',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 20,
+                        backgroundColor: 'paper',
+                        borderWidth: '1px',
+                        borderStyle: 'solid',
+                        borderColor: 'highlight',
+                        borderRadius: '1rem',
+                        p: 2,
+                      }}
+                      onMouseLeave={toggleShareIcons}>
+                      <Share
+                        articleURL={URL}
+                        articleName={title}
+                        hideShareText={true}
+                      />
+                    </div>
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <p className='article-lead'>{RichText.asText(article.excerpt)}</p>
+
+            <div className='article-hero-image'>
+              <Banner image={article.article_image} />
+            </div>
+
+            {/* slices */}
+            <div className='article-body-wrap'>
+              <div className='article-body'>
+                <SliceMachine slices={article.body} />
+              </div>
+
+              <p className='article-updated'>
+                This article was last updated on {formatDate(article.modified)}
+              </p>
+
+              {/* tags */}
               <div
                 sx={{
-                  position: 'absolute',
-                  mt: '-2rem',
-                  ml: '2rem',
-                  '@media screen and (max-width: 40rem)': {
-                    mt: '-2rem',
-                    ml: '2.5rem',
-                  },
-                }}
-                onMouseLeave={toggleShareIcons}>
-                <Share
-                  articleURL={URL}
-                  articleName={RichText.asText(article.title)}
-                  hideShareText={true}
-                />
+                  display: 'flex',
+                  flexFlow: 'row wrap',
+                  justifyContent: 'flex-start',
+                  alignItems: 'center',
+                  my: 2,
+                  gap: 2,
+                }}>
+                {tags.map((tag, index) => {
+                  return <Chip name={tag} key={index} />
+                })}
               </div>
-            )}
-          </p>
-        </div>
 
-        {/* categories */}
-        <div
-          sx={{
-            display: 'flex',
-            flexFlow: 'row wrap',
-            justifyContent: 'center',
-            alignItems: 'center',
-            mt: 2,
-          }}>
-          {article.categories.map(({slug}, index) => {
-            return (
-              slug && (
-                <Chip name={slug} slug={slug} type='category' key={index} />
-              )
-            )
-          })}
-        </div>
+              {/* Share */}
+              <Share articleURL={URL} articleName={title} />
 
-        <Styled.p
-          sx={{
-            my: 4,
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-          {RichText.asText(article.excerpt)}
-        </Styled.p>
+              {author && <Author author={author} />}
 
-        <Banner image={article.article_image} />
+              <PrevNextNotes prevArticle={prevArticle} nextArticle={nextArticle} />
 
-        {/* slices */}
-        <SliceMachine slices={article.body} />
+              <p style={{textAlign: 'center', marginTop: '3rem'}}>
+                <button
+                  onClick={toggleComments}
+                  sx={{
+                    py: 2,
+                    px: 4,
+                    color: 'onPrimary',
+                    backgroundColor: 'terracotta',
+                    fontFamily: 'body',
+                    fontWeight: 'heading',
+                    fontSize: [1, 2],
+                    border: 'none',
+                    borderRadius: '999px',
+                    cursor: 'pointer',
+                    transition: 'background-color 0.2s ease',
+                    '&:hover': {
+                      backgroundColor: 'clay',
+                    },
+                  }}>
+                  {showComments ? 'Hide' : 'Show'} Comments
+                </button>
+              </p>
 
-        <Styled.em sx={{color: 'gray'}}>
-          This article was last updated on {formatDate(article.modified)}
-        </Styled.em>
-
-        {/* tags */}
-        <div
-          sx={{
-            display: 'flex',
-            flexFlow: 'row wrap',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            my: 2,
-          }}>
-          {tags.map((tag, index) => {
-            return <Chip name={tag} slug={tag} type='tag' key={index} />
-          })}
-        </div>
-
-        {/* Share */}
-        <Share articleURL={URL} articleName={RichText.asText(article.title)} />
-
-        {author && <Author author={author} />}
-
-        <RelatedArticles
-          uid={uid}
-          categories={article.categories}
-          tags={tags}
-          related={articles}
-        />
-
-        <p style={{textAlign: 'center'}}>
-          <button
-            onClick={toggleComments}
-            sx={{
-              margin: '1rem auto 0.5rem auto',
-              py: 2,
-              px: 4,
-              color: 'text',
-              backgroundColor: 'shade2',
-              fontFamily: 'light',
-              fontSize: [1, 2],
-              textTransform: 'uppercase',
-              letterSpacing: '2px',
-              border: 'none',
-              borderRadius: '2rem',
-              cursor: 'pointer',
-              '&:hover': {
-                color: 'accent',
-                backgroundColor: 'shade1',
-              },
-            }}>
-            {showComments ? 'Hide' : 'Show'} Comments
-          </button>
-        </p>
-
-        {/* Disqus comments */}
-        {showComments ? (
-          <div sx={{mt: 4}}>
-            <DisqusComments
-              slug={uid}
-              title={RichText.asText(article.title)}
-              pathname={URL}
-            />
+              {/* Disqus comments */}
+              {showComments ? (
+                <div sx={{mt: 4}}>
+                  <DisqusComments slug={uid} title={title} pathname={URL} />
+                </div>
+              ) : null}
+            </div>
           </div>
-        ) : null}
+        </ReadingProgress>
       </Layout>
     </Fragment>
   )
@@ -228,8 +232,23 @@ export async function getStaticProps({
   const {results: articles} = await client.query(
     Prismic.Predicates.at('document.type', 'article')
   )
+  // Previous/Next follow the archive ordering (newest first), matching
+  // the home listing and the portfolio article page.
+  const ordered = [...articles].sort((a, b) => {
+    const dateOf = (item) =>
+      new Date(item.data.created || item.first_publication_date).getTime() ||
+      0
+    return dateOf(b) - dateOf(a)
+  })
+  const currentIndex = ordered.findIndex((item) => item.uid === uid)
+  const prevArticle =
+    currentIndex > 0 ? ordered[currentIndex - 1] : null
+  const nextArticle =
+    currentIndex >= 0 && currentIndex < ordered.length - 1
+      ? ordered[currentIndex + 1]
+      : null
   return {
-    props: {uid, tags, article, author, articles, preview},
+    props: {uid, tags, article, author, articles, prevArticle, nextArticle, preview},
   }
 }
 

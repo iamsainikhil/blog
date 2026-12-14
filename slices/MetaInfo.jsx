@@ -10,7 +10,7 @@ const MetaInfo = ({meta}) => {
         flexFlow: 'row nowrap',
         alignItems: 'flex-start',
         justifyContent: 'space-between',
-        borderRadius: '10px',
+        borderRadius: '1.5rem',
         borderWidth: '1px',
         borderStyle: 'solid',
         borderColor: 'highlight',

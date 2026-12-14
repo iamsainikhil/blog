@@ -1,6 +1,5 @@
-import {useState, useEffect, Fragment} from 'react'
+import {useState, Fragment} from 'react'
 import Highlight, {defaultProps} from 'prism-react-renderer'
-import light from 'prism-react-renderer/themes/github'
 import dark from 'prism-react-renderer/themes/vsDark'
 import {useThemeUI} from 'theme-ui'
 import styled from '@emotion/styled'
@@ -18,17 +17,11 @@ import 'react-toastify/dist/ReactToastify.css'
  * if you do want to use the custom theme,
  * then remove light & dark themes from prism-react-rendered
  */
-// import "../styles/prism-theme.css"
 import {RichText} from 'prismic-reactjs'
 
 const Code = ({data: {primary}}) => {
-  const {theme, colorMode} = useThemeUI()
+  const {theme} = useThemeUI()
   const [copied, setCopied] = useState(false)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   /**
    * Toast
@@ -51,17 +44,23 @@ const Code = ({data: {primary}}) => {
     })
   }
 
+  // Code blocks sit on the portfolio ink panel in both modes
+  // (#28342D light / #161917 dark via the `code` token), bone text.
   const Button = styled.button`
-    color: ${theme.colors.text};
-    background: ${theme.colors.shade2};
-    padding: 0.25rem;
-    border: none;
+    color: #fbf8f1;
+    background: transparent;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid rgba(251, 248, 241, 0.25);
+    border-radius: 999px;
     font-family: ${theme.fonts.body};
-    letter-spacing: 1px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     cursor: pointer;
+    transition: background-color 0.2s ease;
     &:hover {
-      color: ${theme.colors.accent};
-      background: ${theme.colors.text};
+      background: #c96f52;
+      border-color: #c96f52;
     }
   `
 
@@ -69,7 +68,7 @@ const Code = ({data: {primary}}) => {
     <Fragment>
       <Highlight
         {...defaultProps}
-        theme={mounted && colorMode === 'light' ? light : dark}
+        theme={dark}
         code={RichText.asText(primary.code)}
         language={primary.lang}>
         {({className, style, tokens, getLineProps, getTokenProps}) => (
@@ -78,11 +77,11 @@ const Code = ({data: {primary}}) => {
             style={{
               ...style,
               backgroundColor: theme.colors.code,
+              marginTop: '1.5rem',
+              marginBottom: '1.5rem',
               marginLeft: primary.type === 'List' ? '2.5rem' : null,
-              borderWidth: '1px',
-              borderStyle: 'solid',
-              borderColor: theme.colors.shade2,
-              borderRadius: '0.25rem',
+              border: '1px solid rgba(251, 248, 241, 0.1)',
+              borderRadius: '1rem',
             }}>
             <div
               className={className}
@@ -90,8 +89,8 @@ const Code = ({data: {primary}}) => {
                 ...style,
                 margin: '-0.25rem auto 0.5rem auto',
                 textAlign: 'right',
-                color: theme.colors.accent,
-                backgroundColor: theme.colors.code,
+                color: '#fbf8f1',
+                backgroundColor: 'transparent',
               }}>
               <span>{primary.lang.toUpperCase()}</span>
               <CopyToClipboard

@@ -1,50 +1,35 @@
 import PropTypes from 'prop-types'
-import {default as NextLink} from 'next/link'
-import {hrefResolver, linkResolver} from './../prismic-configuration'
-import {trackGAEvent} from '../utils/googleAnalytics'
 
 /**
- * @param {String} slug (ID)
- * @param {String} type (category | tag)
- * @param {String} page (fontSize will be small on listing page compared to article page)
+ * Taxonomy pill label (portfolio article badges): transparent, hairline
+ * border, mono uppercase moss text. The blog has no category/tag listing
+ * pages, so pills are labels, not links.
  */
-const Chip = ({name, slug, type, page = 'article'}) => {
+const Chip = ({name}) => {
   return (
-    <p sx={{m: 1}}>
-      <NextLink
-        href={hrefResolver({type, uid: slug})}
-        as={linkResolver({type, uid: slug})}
-        legacyBehavior>
-        <a
-          sx={{
-            textDecoration: 'none',
-            color: 'muted',
-            backgroundColor: 'accent',
-            fontSize: page === 'article' ? [0, 1, 2] : [0],
-            py: 1,
-            px: 3,
-            borderRadius: '2rem',
-            cursor: 'pointer',
-            '&:hover': {
-              color: 'accent',
-              backgroundColor: 'muted',
-            },
-          }}
-          onClick={() =>
-            trackGAEvent(page, `clicked on ${name} ${type}`, 'chip click')
-          }
-          rel='noreferrer noopener'>
-          {name}
-        </a>
-      </NextLink>
-    </p>
+    <span
+      sx={{
+        display: 'inline-block',
+        textTransform: 'uppercase',
+        letterSpacing: '0.1em',
+        color: 'moss',
+        backgroundColor: 'transparent',
+        borderWidth: '1px',
+        borderStyle: 'solid',
+        borderColor: 'highlight',
+        fontFamily: 'code',
+        fontSize: '0.625rem',
+        py: 1,
+        px: 3,
+        borderRadius: '999px',
+      }}>
+      {name}
+    </span>
   )
 }
 
 Chip.propTypes = {
   name: PropTypes.string,
-  slug: PropTypes.string,
-  type: PropTypes.string,
 }
 
 export default Chip

@@ -12,14 +12,10 @@ export const client = Prismic.client(apiEndpoint, {accessToken})
 
 export const linkResolver = (doc) => {
   if (doc) {
-    // URL for a category type
-    if (doc.type === 'category') {
-      return `/category/${doc.uid}`
-    }
-
-    // URL for a tag type
-    if (doc.type === 'tag') {
-      return `/tag/${doc.uid}`
+    // The blog is only the Notes archive + note pages: category/tag
+    // documents link back to the archive instead of taxonomy routes.
+    if (doc.type === 'category' || doc.type === 'tag') {
+      return '/'
     }
 
     // URL for a article type
@@ -33,14 +29,9 @@ export const linkResolver = (doc) => {
 }
 
 export const hrefResolver = (doc) => {
-  // URL for a category type
-  if (doc.type === 'category') {
-    return '/category/[uid]'
-  }
-
-  // URL for a tag type
-  if (doc.type === 'tag') {
-    return '/tag/[uid]'
+  // Category/tag documents resolve to the Notes archive (see above).
+  if (doc.type === 'category' || doc.type === 'tag') {
+    return '/'
   }
 
   // URL for a article type

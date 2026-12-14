@@ -13,9 +13,6 @@ const Caption = dynamic(() => import('./Caption'), {
 const Chip = dynamic(() => import('./Chip'), {
   loading: Loader,
 })
-const Icon = dynamic(() => import('./Icon'), {
-  loading: Loader,
-})
 const Author = dynamic(() => import('./Author'), {
   loading: Loader,
 })
@@ -25,10 +22,10 @@ const Share = dynamic(() => import('./Share'), {
 const DisqusComments = dynamic(() => import('./DisqusComments'), {
   loading: Loader,
 })
-const RelatedArticles = dynamic(() => import('./RelatedArticles'), {
+const SliceMachine = dynamic(() => import('./SliceMachine'), {
   loading: Loader,
 })
-const SliceMachine = dynamic(() => import('./SliceMachine'), {
+const ReadingProgress = dynamic(() => import('./ReadingProgress'), {
   loading: Loader,
 })
 
@@ -38,9 +35,8 @@ export {
   SliceMachine,
   Caption,
   Chip,
-  Icon,
   Author,
   Share,
   DisqusComments,
-  RelatedArticles,
+  ReadingProgress,
 }

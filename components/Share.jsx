@@ -1,64 +1,67 @@
-import Styled from './Styled'
 import PropTypes from 'prop-types'
-import Icon from './Icon'
-import {FiShare2} from 'react-icons/fi'
+import {FiFacebook, FiLinkedin, FiShare2, FiTwitter} from 'react-icons/fi'
+import {IoLogoWhatsapp} from 'react-icons/io'
 import siteUrl from '../utils/siteUrl'
+import {trackGAEvent} from '../utils/googleAnalytics'
 
-const flexbox = {
-  display: 'flex',
-  flexFlow: 'row wrap',
-  justifyContent: 'center',
-  alignItems: 'start',
-}
-
+// Share block (portfolio styling): mono eyebrow label + circular bordered
+// icon buttons that fill terracotta on hover, like the footer socials.
 const Share = ({articleURL, articleName, hideShareText = false}) => {
   const URL = siteUrl(articleURL)
   const sharePlatforms = [
     {
       name: 'Facebook',
-      url: `https://www.facebook.com/sharer/sharer.php?u=${URL}`,
+      Icon: FiFacebook,
+      url: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(URL)}`,
     },
     {
       name: 'Twitter',
-      url: `https://twitter.com/intent/tweet?text=${articleName}&url=${URL}`,
+      Icon: FiTwitter,
+      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(articleName)}&url=${encodeURIComponent(URL)}`,
     },
     {
       name: 'LinkedIn',
-      url: `http://www.linkedin.com/shareArticle?url=${URL}`,
+      Icon: FiLinkedin,
+      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL)}`,
     },
     {
       name: 'WhatsApp',
+      Icon: IoLogoWhatsapp,
       url: `https://wa.me/?text=${encodeURIComponent(`${articleName} ${URL}`)}`,
     },
   ]
 
   return (
-    <div sx={{mt: hideShareText ? 2 : 4}}>
+    <div className={`share-block${hideShareText ? ' is-popup' : ''}`}>
       {hideShareText ? null : (
-        <Styled.h3 sx={{textAlign: 'center'}}>
+        <div className='share-heading'>
           Share
           <FiShare2
-            sx={{mx: 2, mb: -1}}
+            aria-hidden='true'
             title='Share this article on different platforms.'
           />
-        </Styled.h3>
+        </div>
       )}
-      <div sx={flexbox}>
-        {sharePlatforms.map((platform, index) => {
-          return (
-            <Icon
-              name={platform.name}
-              url={platform.url}
-              style={{
-                color: 'secondary',
-                fontSize: hideShareText ? [3] : [3, 4, 5],
-                mx: 3,
-                my: 1,
-              }}
-              key={index}
-            />
-          )
-        })}
+      <div className='share-row'>
+        {sharePlatforms.map(({name, Icon, url}) => (
+          <a
+            key={name}
+            href={url}
+            target='_blank'
+            rel='noreferrer noopener'
+            aria-label={`Share on ${name}`}
+            title={`Share on ${name}`}
+            className='share-button'
+            onClick={() =>
+              trackGAEvent(
+                'social icons',
+                `clicked on ${name} share link`,
+                'icon click'
+              )
+            }>
+            <Icon aria-hidden='true' />
+          </a>
+        ))}
       </div>
     </div>
   )

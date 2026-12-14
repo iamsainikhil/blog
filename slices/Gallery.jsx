@@ -74,9 +74,9 @@ const Gallery = ({data: {items}}) => {
           position: 'relative',
           margin: '0 auto 2rem auto',
           cursor: 'pointer',
-          borderRadius: '25px',
-          boxShadow: `inset -5px -5px 12px ${theme.colors.shade1},
-      inset 5px 5px 12px ${theme.colors.shade2}`,
+          borderRadius: '2rem',
+          border: `1px solid ${theme.colors.highlight}`,
+          boxShadow: 'var(--shadow-card)',
           overflow: 'hidden',
         }}
         onClick={toggleModal}>
