@@ -2,7 +2,6 @@ import PropTypes from 'prop-types'
 import Head from './Head'
 import Header from './Header'
 import Footer from './Footer'
-import {IoIosArrowDropupCircle} from 'react-icons/io'
 import siteUrl from '../utils/siteUrl'
 import routeURL from './../utils/routeURL'
 
@@ -18,19 +17,10 @@ const Layout = ({title, pathUrl, page, description, image, children}) => {
         description={description}
         image={siteImage}></Head>
       <div className='content-wrapper'>
+        <div className='grain' aria-hidden='true' style={{position: 'fixed', inset: 0, zIndex: 50}} />
         <Header />
         <main className='main'>{children}</main>
         <Footer />
-        <IoIosArrowDropupCircle
-          className='scroll-top-icon'
-          onClick={() => {
-            scrollTo({
-              top: 0,
-              left: 0,
-              behavior: 'smooth',
-            })
-          }}
-        />
       </div>
     </>
   )

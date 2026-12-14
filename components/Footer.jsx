@@ -1,152 +1,129 @@
-import {SiNextdotjs} from 'react-icons/si'
-import {FaHeart} from 'react-icons/fa'
-import Icon from './Icon'
+import {useRouter} from 'next/router'
+import {default as NextLink} from 'next/link'
+import {FiArrowUp, FiGithub, FiLinkedin, FiTwitter} from 'react-icons/fi'
+import LogoMark from './Logo'
 import {trackGAEvent} from '../utils/googleAnalytics'
 
+const SOCIALS = [
+  {
+    label: 'Twitter',
+    href: 'https://twitter.com/iamsainikhil',
+    Icon: FiTwitter,
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://linkedin.com/in/iamsainikhil',
+    Icon: FiLinkedin,
+  },
+  {
+    label: 'GitHub',
+    href: 'https://github.com/iamsainikhil',
+    Icon: FiGithub,
+  },
+]
+
+// Watermark word per route (portfolio site-footer.tsx): notes on the
+// archive, read on an individual note.
+function wordForPath(pathname) {
+  if (pathname && pathname.startsWith('/article')) return 'read'
+  return 'notes'
+}
+
 const Footer = () => {
+  const router = useRouter()
+  const word = wordForPath(router.pathname)
+
+  const scrollToTop = () => {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    window.scrollTo({top: 0, behavior: reduceMotion ? 'auto' : 'smooth'})
+  }
+
+  // Pointer glow follows the mouse inside the footer via CSS vars.
+  const handlePointerMove = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty(
+      '--fx',
+      `${event.clientX - rect.left}px`
+    )
+    event.currentTarget.style.setProperty(
+      '--fy',
+      `${event.clientY - rect.top}px`
+    )
+  }
+
   return (
     <footer
-      sx={{
-        bg: 'muted',
-      }}>
-      <div className='footer'>
-        {/* <div className="links-row">
-          <div>
+      onPointerMove={handlePointerMove}
+      className='site-footer'>
+      <div
+        aria-hidden='true'
+        className='footer-glow float'
+        style={{left: '-4rem', top: '-5rem', height: '11rem', width: '11rem', opacity: 0.25}}
+      />
+      <div
+        aria-hidden='true'
+        className='footer-glow float-delay'
+        style={{inset: 0, margin: 'auto', height: '12rem', width: '12rem', opacity: 0.2}}
+      />
+      <div aria-hidden='true' className='footer-pointer-glow' />
+
+      <span
+        key={word}
+        aria-hidden='true'
+        className='footer-watermark'>
+        {word}
+      </span>
+
+      <div className='footer-inner'>
+        <NextLink href='/' className='footer-brand'>
+          <span className='footer-logo'>
+            <LogoMark style={{height: '2rem', width: '2rem'}} />
+          </span>
+          <span>
+            © {new Date().getFullYear()}{' '}
+            <span className='footer-name'>Sai Nikhil</span>
+          </span>
+        </NextLink>
+
+        <div className='footer-links'>
+          {SOCIALS.map(({label, href, Icon}) => (
             <a
-              href="https://github.com/iamsainikhil/nextjs-prismic-blog-starter"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="special-link"
-              aria-label="GitHub"
-              title="GitHub"
-              sx={{ color: 'primary' }}
+              key={label}
+              href={href}
+              target='_blank'
+              rel='noopener noreferrer'
+              aria-label={label}
+              title={label}
+              className='footer-social'
               onClick={() =>
                 trackGAEvent(
                   'footer links',
-                  `clicked on GitHub link in Footer`,
+                  `clicked on ${label} link in Footer`,
                   'link click'
                 )
-              }
-            >
-              GitHub
+              }>
+              <Icon
+                style={{fontSize: '1rem'}}
+                aria-hidden='true'
+              />
             </a>
-          </div>
-          <div>
-            <a
-              href="https://iamsainikhil.com/privacy-policy"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="special-link"
-              aria-label="Privacy Policy"
-              title="Privacy Policy"
-              sx={{ color: 'primary' }}
-              onClick={() =>
-                trackGAEvent(
-                  'footer links',
-                  `clicked on Privacy Policy link in Footer`,
-                  'link click'
-                )
-              }
-            >
-              Privacy Policy
-            </a>
-          </div>
-        </div> */}
-
-        <div
-          style={{
-            textAlign: 'center',
-            margin: '0.25rem auto',
-            wordSpacing: '0.2rem',
-          }}>
-          Made with{' '}
-          <FaHeart
-            style={{color: '#CC3D5C', marginBottom: '-0.25rem'}}
-            aria-label='Love'
-            title='Love'
-          />{' '}
-          using{' '}
-          <SiNextdotjs
-            sx={{
-              color: 'text',
-              marginBottom: '-0.25rem',
-            }}
-            aria-label='NextJS'
-            title='NextJS'
-          />{' '}
-          and{' '}
-          <picture className='prismic-icon'>
-            <source type='image/webp' srcSet='/prismic-icon.webp' />
-            <source type='image/jpeg' srcSet='/prismic-icon.jpg' />
-            <img
-              src='/prismic-icon.jpg'
-              alt='Prismic'
-              aria-label='Prismic'
-              title='Prismic'
-              className='prismic-icon'
-            />
-          </picture>
+          ))}
+          <span className='footer-divider' aria-hidden='true' />
+          <NextLink href='/' className='footer-text-link'>
+            Home
+          </NextLink>
+          <button
+            type='button'
+            onClick={scrollToTop}
+            aria-label='Back to top'
+            title='Back to top'
+            className='footer-social'
+            style={{cursor: 'pointer', fontFamily: 'inherit'}}>
+            <FiArrowUp style={{fontSize: '1rem'}} aria-hidden='true' />
+          </button>
         </div>
-
-        <div className='social-row'>
-          {/* <Icon
-            name="Facebook"
-            url="https://facebook.com"
-            style={{
-              color: 'primary',
-              fontSize: '1.75rem'
-            }}
-          /> */}
-
-          <Icon
-            name='Twitter'
-            url='https://twitter.com/iamsainikhil12'
-            style={{
-              color: 'primary',
-              fontSize: '1.5rem',
-            }}
-          />
-
-          <Icon
-            name='GitHub'
-            url='https://github.com/iamsainikhil'
-            style={{
-              color: 'primary',
-              fontSize: '1.5rem',
-            }}
-          />
-
-          <Icon
-            name='LinkedIn'
-            url='https://www.linkedin.com/in/iamsainikhil'
-            style={{
-              color: 'primary',
-              fontSize: '1.70rem',
-              marginBottom: '0.25rem',
-            }}
-          />
-        </div>
-
-        <p style={{textAlign: 'center', marginTop: '0.5rem'}}>
-          © {new Date().getFullYear()}{' '}
-          <a
-            href='https://iamsainikhil.com'
-            target='_blank'
-            rel='noreferrer noopener'
-            className='special-link'
-            aria-label='Portfolio'
-            title='Portfolio'
-            sx={{color: 'primary'}}
-            onClick={() =>
-              trackGAEvent(
-                'footer links',
-                `clicked on copyright link in Footer`,
-                'text click'
-              )
-            }>
-            Sai&nbsp;Nikhil
-          </a>
-        </p>
       </div>
     </footer>
   )

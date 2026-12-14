@@ -1,105 +1,110 @@
 import {useEffect, useState} from 'react'
 import {default as NextLink} from 'next/link'
-import PropTypes from 'prop-types'
-import Headroom from 'react-headroom'
 import {useThemeUI} from 'theme-ui'
-import Styled from './Styled'
-// import { GoSearch } from "react-icons/go"
-import {FiSun, FiMoon} from 'react-icons/fi'
+import {FiMoon, FiSun} from 'react-icons/fi'
+import {useRouter} from 'next/router'
+import LogoMark from './Logo'
 import {trackGAEvent} from '../utils/googleAnalytics'
 
-const Header = ({siteTitle = ''}) => {
+// Slim notes header (portfolio site-header styling): brand left, theme
+// toggle + "Let's connect" backlink to the portfolio right. The blog is
+// only the Notes archive + note pages, so there is no About/Projects/
+// Resume nav.
+const Header = () => {
   const {theme, colorMode, setColorMode} = useThemeUI()
+  const router = useRouter()
   const [mounted, setMounted] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  return (
-    <Headroom disableInlineStyles upTolerance={10} downTolerance={10}>
-      <header style={{background: `${theme.colors.muted}`}} className='header'>
-        <div className='header-content'>
-          <div>
-            <Styled.h1 style={{margin: '0'}}>
-              <NextLink href='/' legacyBehavior passHref>
-                <Styled.a
-                  style={{
-                    textDecoration: 'none',
-                    fontFamily: 'Damion',
-                    letterSpacing: '0.15rem',
-                  }}
-                  onClick={() =>
-                    trackGAEvent('logo', `clicked on site logo`, 'link click')
-                  }
-                  rel='noreferrer noopener'>
-                  Blog
-                </Styled.a>
-              </NextLink>
-            </Styled.h1>
-          </div>
-          <div className='header-links'>
-            {/* <Styled.h2 style={{ margin: "0 1rem" }}>
-              <Styled.a as={Link} to="/">
-                Tags
-              </Styled.a>
-            </Styled.h2> */}
-            {/* <p>
-              <GoSearch
-                title="Search"
-                style={{
-                  fontSize: "1.2rem",
-                  verticalAlign: "middle",
-                  marginTop: "0.2rem",
-                }}
-              />
-            </p> */}
-            <p>
-              {mounted && colorMode !== 'dark' ? (
-                <span
-                  title='Switch to Dark Mode'
-                  aria-label='Switch to Dark Mode'>
-                  <FiSun
-                    className='theme-icon'
-                    onClick={() => {
-                      setColorMode('dark')
-                      trackGAEvent(
-                        'toggle theme',
-                        `enabled dark theme`,
-                        'icon click'
-                      )
-                    }}
-                  />
-                </span>
-              ) : mounted ? (
-                <span
-                  title='Switch to Light Mode'
-                  aria-label='Switch to Light Mode'>
-                  <FiMoon
-                    className='theme-icon'
-                    onClick={() => {
-                      setColorMode('light')
-                      trackGAEvent(
-                        'toggle theme',
-                        `enabled light theme`,
-                        'icon click'
-                      )
-                    }}
-                  />
-                </span>
-              ) : (
-                <span />
-              )}
-            </p>
-          </div>
-        </div>
-      </header>
-    </Headroom>
-  )
-}
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, {passive: true})
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-Header.propTypes = {
-  siteTitle: PropTypes.string,
+  // Brand clicks while already home (scrolled down) scroll back to top.
+  const handleTopClick = (event) => {
+    if (router.pathname === '/') {
+      event.preventDefault()
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches
+      window.scrollTo({top: 0, behavior: reduceMotion ? 'auto' : 'smooth'})
+    }
+  }
+
+  return (
+    <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+      <div className='header-inner'>
+        <NextLink
+          href='/'
+          onClick={(event) => {
+            handleTopClick(event)
+            trackGAEvent('logo', `clicked on site logo`, 'link click')
+          }}
+          className='brand'
+          aria-label='Sai Nikhil — Notes home'>
+          <LogoMark style={{height: '2.75rem', width: '2.75rem'}} />
+          <span className='brand-name'>Sai Nikhil</span>
+        </NextLink>
+
+        <div className='header-actions'>
+          {mounted ? (
+            <button
+              type='button'
+              className='theme-toggle'
+              onClick={() => {
+                const next = colorMode === 'dark' ? 'light' : 'dark'
+                setColorMode(next)
+                trackGAEvent(
+                  'toggle theme',
+                  `enabled ${next} theme`,
+                  'icon click'
+                )
+              }}
+              aria-pressed={colorMode === 'dark'}
+              aria-label={`Switch to ${
+                colorMode === 'dark' ? 'light' : 'dark'
+              } mode`}
+              title={`Switch to ${
+                colorMode === 'dark' ? 'light' : 'dark'
+              } mode`}>
+              {colorMode === 'dark' ? (
+                <FiMoon
+                  style={{
+                    fontSize: '1.25rem',
+                    color: theme.colors.terracotta,
+                  }}
+                  aria-hidden='true'
+                />
+              ) : (
+                <FiSun
+                  style={{fontSize: '1.25rem', color: theme.colors.gold}}
+                  aria-hidden='true'
+                />
+              )}
+            </button>
+          ) : (
+            <span className='theme-toggle' aria-hidden='true' />
+          )}
+
+          <a
+            href='https://iamsainikhil.com/#contact'
+            className='connect-button'
+            onClick={() =>
+              trackGAEvent('header', 'clicked on connect', 'link click')
+            }>
+            Let’s connect
+          </a>
+        </div>
+      </div>
+    </header>
+  )
 }
 
 export default Header
