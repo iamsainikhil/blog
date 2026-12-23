@@ -603,7 +603,9 @@
   position: relative;
   display: block;
   margin: 2rem 0;
-  aspect-ratio: 16 / 10;
+  // Matches the 1200x630 note covers; a taller box makes object-fit: cover
+  // scale the image up and crop its sides.
+  aspect-ratio: 1200 / 630;
   overflow: hidden;
   border-radius: 1.5rem;
   background: var(--color-cream);
@@ -819,7 +821,7 @@
   .featured-image {
     position: relative;
     display: block;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 1200 / 630;
     overflow: hidden;
     border-radius: 1.5rem;
     background: var(--color-cream);
